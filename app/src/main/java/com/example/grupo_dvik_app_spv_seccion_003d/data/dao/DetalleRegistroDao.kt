@@ -115,7 +115,7 @@ interface DetalleRegistroDao {
     suspend fun crearRegistroAnimo(
         registro: RegistroEntity,
         detalle: DetalleAnimoEntity
-    ) {
+    ): Long {
 
         val nuevoId = insertarRegistro(
             registro
@@ -126,13 +126,14 @@ interface DetalleRegistroDao {
                 idRegistro = nuevoId.toInt()
             )
         )
+        return nuevoId
     }
 
     @Transaction
     suspend fun crearRegistroNeurodesarrollo(
         registro: RegistroEntity,
         detalle: DetalleNeurodesarrolloEntity
-    ) {
+    ): Long {
 
         val nuevoId = insertarRegistro(
             registro
@@ -143,13 +144,14 @@ interface DetalleRegistroDao {
                 idRegistro = nuevoId.toInt()
             )
         )
+        return nuevoId
     }
 
     @Transaction
     suspend fun crearRegistroDbt(
         registro: RegistroEntity,
         detalle: DetalleDbtEntity
-    ) {
+    ): Long {
 
         val nuevoId = insertarRegistro(
             registro
@@ -160,13 +162,14 @@ interface DetalleRegistroDao {
                 idRegistro = nuevoId.toInt()
             )
         )
+        return nuevoId
     }
 
     @Transaction
     suspend fun crearRegistroAdicciones(
         registro: RegistroEntity,
         detalle: DetalleAdiccionesEntity
-    ) {
+    ): Long {
 
         val nuevoId = insertarRegistro(
             registro
@@ -177,5 +180,6 @@ interface DetalleRegistroDao {
                 idRegistro = nuevoId.toInt()
             )
         )
+        return nuevoId
     }
 }

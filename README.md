@@ -872,7 +872,17 @@ La aplicación permite realizar autorregistros y consultar contenidos educativos
 
 La información personal se almacena localmente mediante Room. La integración HTTP GET permite consultar únicamente contenidos educativos.
 
-Actualmente, la información remota se obtiene desde un archivo JSON estático alojado en GitHub. No se ha implementado un backend independiente ni un sistema de sincronización remota de registros personales.
+El Centro de Información sigue obteniendo sus contenidos desde el archivo JSON estático de GitHub. Se agregó un backend REST independiente para cuentas y registros; la aplicación Android aún no sincroniza automáticamente sus datos Room con ese backend.
+
+## 17. Backend REST independiente
+
+La carpeta `backend/` contiene el servicio REST en Node.js para despliegue público y una variante SQLite para desarrollo local. La app usa HTTPS para registro, login y envío de los registros nuevos.
+
+El desarrollo local se inicia desde `backend` con `node server.js`. El despliegue público se define en `render.yaml` y usa PostgreSQL. La aplicación Android apunta a `https://mente-equilibrio-api.onrender.com/`.
+
+Incluye registro e inicio de sesión, hash de contraseñas PBKDF2 y endpoints autenticados para crear, listar, consultar, editar y eliminar registros. Los registros quedan asociados al usuario. Las rutas, despliegue y ejemplos PowerShell están en [backend/README.md](backend/README.md).
+
+Room mantiene una copia local para las pantallas actuales. Si no hay conexión, los registros creados permanecen en el teléfono como pendientes. La edición y eliminación desde la app aún no replican esos cambios al backend.
 
 ---
 

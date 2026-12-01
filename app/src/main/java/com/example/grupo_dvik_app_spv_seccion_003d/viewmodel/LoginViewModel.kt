@@ -12,6 +12,9 @@ import com.example.grupo_dvik_app_spv_seccion_003d.data.database.AppDatabase
 import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_1_2
 import com.example.grupo_dvik_app_spv_seccion_003d.data.entity.UsuarioEntity
 import com.example.grupo_dvik_app_spv_seccion_003d.repository.UsuarioRepository
+import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.BackendSession
+import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.CredencialesRemotas
+import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.RetrofitClient
 import com.example.grupo_dvik_app_spv_seccion_003d.validation.Validaciones
 import kotlinx.coroutines.launch
 import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_2_3
@@ -102,13 +105,36 @@ class LoginViewModel(
 
             try {
 
-                val usuario =
-                    repository.autenticarUsuario(
-                        nombre,
-                        contrasena
-                    )
+                val usuarioLocal = repository.autenticarUsuario(nombre, contrasena)
+                val credenciales = CredencialesRemotas(nombre, contrasena)
+                val sesionRemota = try {
+                    RetrofitClient.api.iniciarSesion(credenciales)
+                } catch (error: retrofit2.HttpException) {
+                    // Existing local accounts are provisioned in the backend on
+                    // their first online login after this update.
+                    if (error.code() == 401 && usuarioLocal != null &&
+                        repository.obtenerPorNombre(nombre) != null
+                    ) {
+                        RetrofitClient.api.registrar(credenciales)
+                    } else {
+                        throw error
+                    }
+                }
+
+                var usuario = usuarioLocal
+                // First login from a new phone: mirror the backend account in Room.
+                if (usuario == null && repository.obtenerPorNombre(nombre) == null) {
+                    repository.registrarUsuario(nombre, contrasena)
+                    usuario = repository.autenticarUsuario(nombre, contrasena)
+                }
 
                 if (usuario != null) {
+
+                    BackendSession.save(
+                        getApplication(),
+                        usuario.idUsuario,
+                        sesionRemota.token
+                    )
 
                     mensaje = ""
 
@@ -123,7 +149,7 @@ class LoginViewModel(
             } catch (e: Exception) {
 
                 mensaje =
-                    "No se pudo iniciar sesión"
+                    "No se pudo iniciar sesión en el servidor. Revise su conexión y las credenciales"
 
             } finally {
 

@@ -11,6 +11,10 @@ import androidx.room.Room
 import com.example.grupo_dvik_app_spv_seccion_003d.data.database.AppDatabase
 import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_1_2
 import com.example.grupo_dvik_app_spv_seccion_003d.repository.UsuarioRepository
+import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.BackendSession
+import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.CredencialesRemotas
+import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.RetrofitClient
+import retrofit2.HttpException
 import com.example.grupo_dvik_app_spv_seccion_003d.validation.Validaciones
 import kotlinx.coroutines.launch
 import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_2_3
@@ -110,6 +114,12 @@ class RegistroUsuarioViewModel(
 
                 } else {
 
+                    // Create the account on the central backend first. The device
+                    // keeps a local copy for Room-based screens and offline data.
+                    val sesion = RetrofitClient.api.registrar(
+                        CredencialesRemotas(nombre, contrasena)
+                    )
+
                     val creado =
                         repository.registrarUsuario(
                             nombre,
@@ -117,6 +127,15 @@ class RegistroUsuarioViewModel(
                         )
 
                     if (creado) {
+
+                        val usuarioLocal = repository.obtenerPorNombre(nombre)
+                        usuarioLocal?.let {
+                            BackendSession.save(
+                                getApplication(),
+                                it.idUsuario,
+                                sesion.token
+                            )
+                        }
 
                         mensaje =
                             "Usuario creado correctamente"
@@ -132,8 +151,11 @@ class RegistroUsuarioViewModel(
 
             } catch (e: Exception) {
 
-                mensaje =
-                    "No se pudo registrar el usuario"
+                mensaje = if (e is HttpException && e.code() == 409) {
+                    "El nombre de usuario ya está registrado en el servidor"
+                } else {
+                    "No se pudo conectar con el servidor. Verifique que el backend esté iniciado"
+                }
 
             } finally {
 
