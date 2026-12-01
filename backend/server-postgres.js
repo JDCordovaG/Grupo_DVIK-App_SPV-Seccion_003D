@@ -116,7 +116,7 @@ async function handle(req, res) {
       const salt = crypto.randomBytes(16);
       const hash = crypto.pbkdf2Sync(password, salt, iterations, 32, 'sha256');
       try {
-        const result = await pool.query(`INSERT INTO usuarios
+        const result = await pool.query(`INSERT INTO mente_equilibrio_usuarios
           (nombre_usuario,nombre_normalizado,contrasena_hash,contrasena_sal)
           VALUES($1,$2,$3,$4) RETURNING id_usuario AS "idUsuario", nombre_usuario AS "nombreUsuario"`,
         [name, normalized, hash.toString('hex'), salt.toString('hex')]);
@@ -127,7 +127,7 @@ async function handle(req, res) {
       }
     }
     const result = await pool.query(`SELECT id_usuario AS "idUsuario", nombre_usuario AS "nombreUsuario",
-      contrasena_hash, contrasena_sal FROM usuarios WHERE nombre_normalizado=$1`, [normalized]);
+      contrasena_hash, contrasena_sal FROM mente_equilibrio_usuarios WHERE nombre_normalizado=$1`, [normalized]);
     const user = result.rows[0];
     if (!user || typeof password !== 'string') return json(res, 401, { error: 'Credenciales inválidas' });
     const expected = Buffer.from(user.contrasena_hash, 'hex');
@@ -143,32 +143,32 @@ async function handle(req, res) {
   const id = matched[1] ? Number(matched[1]) : null;
 
   if (req.method === 'GET' && id === null) {
-    const result = await pool.query(`SELECT ${recordColumns} FROM registros
+    const result = await pool.query(`SELECT ${recordColumns} FROM mente_equilibrio_registros
       WHERE id_usuario=$1 ORDER BY fecha_hora DESC,id_registro DESC`, [uid]);
     return json(res, 200, result.rows);
   }
   if (req.method === 'GET' && id !== null) {
-    const result = await pool.query(`SELECT ${recordColumns} FROM registros
+    const result = await pool.query(`SELECT ${recordColumns} FROM mente_equilibrio_registros
       WHERE id_registro=$1 AND id_usuario=$2`, [id, uid]);
     return result.rowCount ? json(res, 200, result.rows[0]) : json(res, 404, { error: 'Registro no encontrado' });
   }
   if (req.method === 'POST' && id === null) {
     const value = validate(await body(req));
-    const result = await pool.query(`INSERT INTO registros
+    const result = await pool.query(`INSERT INTO mente_equilibrio_registros
       (id_usuario,id_ambito,fecha_hora,estado_sincronizacion,datos) VALUES($1,$2,$3,$4,$5)
       RETURNING ${recordColumns}`, [uid, value.scope, value.date, value.sync, JSON.stringify(value.data)]);
     return json(res, 201, result.rows[0]);
   }
   if (req.method === 'PUT' && id !== null) {
     const value = validate(await body(req));
-    const result = await pool.query(`UPDATE registros SET id_ambito=$1,fecha_hora=$2,
+    const result = await pool.query(`UPDATE mente_equilibrio_registros SET id_ambito=$1,fecha_hora=$2,
       estado_sincronizacion=$3,datos=$4,actualizado_en=NOW()
       WHERE id_registro=$5 AND id_usuario=$6 RETURNING ${recordColumns}`,
     [value.scope, value.date, value.sync, JSON.stringify(value.data), id, uid]);
     return result.rowCount ? json(res, 200, result.rows[0]) : json(res, 404, { error: 'Registro no encontrado' });
   }
   if (req.method === 'DELETE' && id !== null) {
-    const result = await pool.query('DELETE FROM registros WHERE id_registro=$1 AND id_usuario=$2', [id, uid]);
+    const result = await pool.query('DELETE FROM mente_equilibrio_registros WHERE id_registro=$1 AND id_usuario=$2', [id, uid]);
     return result.rowCount ? json(res, 200, { eliminado: true, idRegistro: id }) : json(res, 404, { error: 'Registro no encontrado' });
   }
   return json(res, 405, { error: 'Método no permitido' });
@@ -179,18 +179,18 @@ async function main() {
   if (process.env.NODE_ENV === 'production' && !process.env.SESSION_SECRET) {
     throw new Error('SESSION_SECRET no está configurada');
   }
-  await pool.query(`CREATE TABLE IF NOT EXISTS usuarios (
+  await pool.query(`CREATE TABLE IF NOT EXISTS mente_equilibrio_usuarios (
     id_usuario SERIAL PRIMARY KEY, nombre_usuario TEXT NOT NULL,
     nombre_normalizado TEXT NOT NULL UNIQUE, contrasena_hash TEXT NOT NULL,
     contrasena_sal TEXT NOT NULL, creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW())`);
-  await pool.query(`CREATE TABLE IF NOT EXISTS registros (
+  await pool.query(`CREATE TABLE IF NOT EXISTS mente_equilibrio_registros (
     id_registro SERIAL PRIMARY KEY,
-    id_usuario INTEGER NOT NULL REFERENCES usuarios(id_usuario) ON DELETE CASCADE,
+    id_usuario INTEGER NOT NULL REFERENCES mente_equilibrio_usuarios(id_usuario) ON DELETE CASCADE,
     id_ambito SMALLINT NOT NULL CHECK (id_ambito BETWEEN 1 AND 4),
     fecha_hora TEXT NOT NULL, estado_sincronizacion TEXT NOT NULL DEFAULT 'sincronizado',
     datos JSONB NOT NULL DEFAULT '{}'::jsonb, creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     actualizado_en TIMESTAMPTZ NOT NULL DEFAULT NOW())`);
-  await pool.query('CREATE INDEX IF NOT EXISTS idx_registros_usuario_fecha ON registros(id_usuario, fecha_hora DESC)');
+  await pool.query('CREATE INDEX IF NOT EXISTS idx_me_registros_usuario_fecha ON mente_equilibrio_registros(id_usuario, fecha_hora DESC)');
   const server = http.createServer((req, res) => {
     handle(req, res).catch((error) => {
       if (!res.headersSent) json(res, error.status || 500, { error: error.status ? error.message : 'Error interno del servidor' });

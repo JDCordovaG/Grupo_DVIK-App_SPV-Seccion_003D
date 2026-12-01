@@ -10,7 +10,7 @@ Variables opcionales: `MENTE_HOST`, `MENTE_PORT` y `MENTE_DB_PATH`. Para desarro
 
 ## Despliegue público (Render)
 
-El archivo `../render.yaml` declara la API pública y PostgreSQL administrado. Render ejecuta `server-postgres.js`, enlaza la URL privada de la base y genera `SESSION_SECRET`. La aplicación Android usa `https://mente-equilibrio-api.onrender.com/`, así que puede conectarse desde distintas redes una vez que Render despliegue esa configuración. En el plan gratuito, la API se suspende tras inactividad y puede tardar aproximadamente un minuto en responder al primer acceso; el cliente Android espera hasta 120 segundos. La base PostgreSQL debe tener un plan pagado para que no expire.
+El archivo `../render.yaml` declara la API pública y la conecta a la base `buildmypc-core-db` existente en el workspace. Render ejecuta `server-postgres.js` y genera `SESSION_SECRET`. La API usa tablas con prefijo `mente_equilibrio_` para no mezclarlas con las tablas de los otros servicios de esa base. La app usa `https://mente-equilibrio-api.onrender.com/` desde cualquier red. La API gratuita se suspende tras inactividad; la base actual también es gratuita y expira el 24 de diciembre de 2026, por lo que sus datos deberán exportarse o migrarse antes de esa fecha.
 
 ## Endpoints
 
