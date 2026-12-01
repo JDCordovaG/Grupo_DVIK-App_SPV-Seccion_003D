@@ -8,7 +8,7 @@ import java.util.concurrent.TimeUnit
 object RetrofitClient {
 
     private const val BASE_URL =
-        "https://mente-equilibrio-api.onrender.com/"
+        "https://mente-equilibrio-api-4mgi.onrender.com/"
 
     val api: ApiService by lazy {
 

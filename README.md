@@ -878,7 +878,7 @@ El Centro de Información sigue obteniendo sus contenidos desde el archivo JSON 
 
 La carpeta `backend/` contiene el servicio REST en Node.js para despliegue público y una variante SQLite para desarrollo local. La app usa HTTPS para registro, login y envío de los registros nuevos.
 
-El desarrollo local se inicia desde `backend` con `node server.js`. El despliegue público se define en `render.yaml` y usa PostgreSQL existente en Render. La aplicación Android apunta a `https://mente-equilibrio-api.onrender.com/`.
+El desarrollo local se inicia desde `backend` con `node server.js`. El despliegue público se define en `render.yaml` y usa PostgreSQL existente en Render. La aplicación Android apunta a `https://mente-equilibrio-api-4mgi.onrender.com/`.
 
 Incluye registro e inicio de sesión, hash de contraseñas PBKDF2 y endpoints autenticados para crear, listar, consultar, editar y eliminar registros. Los registros quedan asociados al usuario. Las rutas, despliegue y ejemplos PowerShell están en [backend/README.md](backend/README.md).
 
