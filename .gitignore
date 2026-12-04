@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+/backend/mente_en_equilibrio.db
+/backend/mente_en_equilibrio.db-shm
+/backend/mente_en_equilibrio.db-wal

@@ -11,6 +11,7 @@ import androidx.room.Room
 import com.example.grupo_dvik_app_spv_seccion_003d.data.database.AppDatabase
 import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_1_2
 import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_2_3
+import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_3_4
 import com.example.grupo_dvik_app_spv_seccion_003d.data.entity.HabilidadDbtEntity
 import com.example.grupo_dvik_app_spv_seccion_003d.data.entity.RegistroEntity
 import com.example.grupo_dvik_app_spv_seccion_003d.model.Ambito
@@ -25,7 +26,7 @@ class DetalleRegistroViewModel(
         AppDatabase::class.java,
         "mente_en_equilibrio.db"
     )
-        .addMigrations(MIGRACION_1_2, MIGRACION_2_3)
+        .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4)
         .build()
 
     private val registroDao = database.registroDao()
