@@ -8,6 +8,7 @@ import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_1_2
 import com.example.grupo_dvik_app_spv_seccion_003d.data.entity.RegistroEntity
 import kotlinx.coroutines.flow.Flow
 import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_2_3
+import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_3_4
 
 class RegistroRepository(
     context: Context
@@ -19,7 +20,7 @@ class RegistroRepository(
             AppDatabase::class.java,
             "mente_en_equilibrio.db"
         )
-            .addMigrations(MIGRACION_1_2, MIGRACION_2_3)
+            .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4)
             .build()
 
     private val dao =

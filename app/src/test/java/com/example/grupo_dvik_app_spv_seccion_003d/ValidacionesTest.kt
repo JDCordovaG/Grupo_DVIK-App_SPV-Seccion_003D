@@ -59,6 +59,17 @@ class ValidacionesTest {
     }
 
     @Test
+    fun contrasenaSieteCaracteres() {
+
+        val contrasena = "Clave12"
+
+        val resultado =
+            validaciones.validarContrasena(contrasena)
+
+        assertFalse(resultado)
+    }
+
+    @Test
     fun campoCorrecto() {
         assertTrue(validaciones.validarCampo("Ejemplo"))
     }
