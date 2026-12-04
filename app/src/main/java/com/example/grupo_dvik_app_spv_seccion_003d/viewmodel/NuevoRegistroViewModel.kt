@@ -10,6 +10,7 @@ import androidx.room.Room
 import com.example.grupo_dvik_app_spv_seccion_003d.data.database.AppDatabase
 import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_1_2
 import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_2_3
+import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_3_4
 import com.example.grupo_dvik_app_spv_seccion_003d.data.entity.DetalleAdiccionesEntity
 import com.example.grupo_dvik_app_spv_seccion_003d.data.entity.DetalleAnimoEntity
 import com.example.grupo_dvik_app_spv_seccion_003d.data.entity.DetalleDbtEntity
@@ -17,6 +18,9 @@ import com.example.grupo_dvik_app_spv_seccion_003d.data.entity.DetalleNeurodesar
 import com.example.grupo_dvik_app_spv_seccion_003d.data.entity.HabilidadDbtEntity
 import com.example.grupo_dvik_app_spv_seccion_003d.data.entity.RegistroEntity
 import com.example.grupo_dvik_app_spv_seccion_003d.model.Ambito
+import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.BackendSession
+import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.RegistroRemotoRequest
+import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.RetrofitClient
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -34,7 +38,8 @@ class NuevoRegistroViewModel(
         )
             .addMigrations(
                 MIGRACION_1_2,
-                MIGRACION_2_3
+                MIGRACION_2_3,
+                MIGRACION_3_4
             )
             .build()
 
@@ -144,6 +149,33 @@ class NuevoRegistroViewModel(
         )
     }
 
+    private suspend fun sincronizarRegistro(
+        localId: Long,
+        idUsuario: Int,
+        ambito: Ambito,
+        fechaHora: String,
+        datos: Map<String, Any?>
+    ): Boolean {
+        val token = BackendSession.token(getApplication(), idUsuario) ?: return false
+        return try {
+            RetrofitClient.api.crearRegistro(
+                "Bearer $token",
+                RegistroRemotoRequest(
+                    idAmbito = ambito.id,
+                    fechaHora = fechaHora,
+                    datos = datos
+                )
+            ).also { respuesta ->
+                database.registroDao().vincularRegistroRemoto(
+                    localId.toInt(), idUsuario, respuesta.idRegistro, "Sincronizado"
+                )
+            }
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     fun limpiarMensaje() {
         mensaje = ""
     }
@@ -193,13 +225,21 @@ class NuevoRegistroViewModel(
                     notaOpcional = nota.trim().ifEmpty { null }
                 )
 
-                dao.crearRegistroAnimo(
-                    nuevoRegistro(idUsuario, Ambito.ANIMO),
+                val fecha = obtenerFechaActual()
+                val idLocal = dao.crearRegistroAnimo(
+                    nuevoRegistro(idUsuario, Ambito.ANIMO).copy(fechaHora = fecha),
                     detalle
                 )
 
+                val sincronizado = sincronizarRegistro(
+                    idLocal, idUsuario, Ambito.ANIMO, fecha,
+                    mapOf("categoriaAnimo" to categoria, "nivelIntensidad" to intensidad,
+                        "contexto" to contexto.trim(), "notaOpcional" to nota.trim().ifEmpty { null })
+                )
+
                 guardadoCorrectamente = true
-                mensaje = "Estado de ánimo guardado correctamente"
+                mensaje = if (sincronizado) "Estado de ánimo guardado y sincronizado" else
+                    "Guardado en el teléfono; pendiente de sincronizar con el servidor"
 
             } catch (e: Exception) {
 
@@ -262,16 +302,25 @@ class NuevoRegistroViewModel(
                     resultadoPercibido = resultadoPercibido.trim()
                 )
 
-                dao.crearRegistroNeurodesarrollo(
+                val fecha = obtenerFechaActual()
+                val idLocal = dao.crearRegistroNeurodesarrollo(
                     nuevoRegistro(
                         idUsuario,
                         Ambito.NEURODESARROLLO
-                    ),
+                    ).copy(fechaHora = fecha),
                     detalle
                 )
 
+                val sincronizado = sincronizarRegistro(
+                    idLocal, idUsuario, Ambito.NEURODESARROLLO, fecha,
+                    mapOf("rutinaTarea" to rutinaTarea.trim(), "contexto" to contexto.trim(),
+                        "estrategiaUtilizada" to estrategiaUtilizada.trim(),
+                        "resultadoPercibido" to resultadoPercibido.trim())
+                )
+
                 guardadoCorrectamente = true
-                mensaje = "Neurodesarrollo guardado correctamente"
+                mensaje = if (sincronizado) "Neurodesarrollo guardado y sincronizado" else
+                    "Guardado en el teléfono; pendiente de sincronizar con el servidor"
 
             } catch (e: Exception) {
 
@@ -334,13 +383,25 @@ class NuevoRegistroViewModel(
                     utilidadPercibida = utilidadPercibida.trim()
                 )
 
-                dao.crearRegistroDbt(
-                    nuevoRegistro(idUsuario, Ambito.DBT),
+                val fecha = obtenerFechaActual()
+                val idLocal = dao.crearRegistroDbt(
+                    nuevoRegistro(idUsuario, Ambito.DBT).copy(fechaHora = fecha),
                     detalle
                 )
 
+                val habilidad = habilidadesDbt.first { it.idHabilidad == idHabilidad }
+                val sincronizado = sincronizarRegistro(
+                    idLocal, idUsuario, Ambito.DBT, fecha,
+                    mapOf("habilidad" to habilidad.nombreHabilidad,
+                        "categoriaHabilidad" to habilidad.categoria,
+                        "situacionEmocion" to situacionEmocion.trim(),
+                        "nivelIntensidad" to nivelIntensidad,
+                        "utilidadPercibida" to utilidadPercibida.trim())
+                )
+
                 guardadoCorrectamente = true
-                mensaje = "Registro DBT guardado correctamente"
+                mensaje = if (sincronizado) "Registro DBT guardado y sincronizado" else
+                    "Guardado en el teléfono; pendiente de sincronizar con el servidor"
 
             } catch (e: Exception) {
 
@@ -403,13 +464,23 @@ class NuevoRegistroViewModel(
                     estadoObjetivo = estadoObjetivo.trim()
                 )
 
-                dao.crearRegistroAdicciones(
-                    nuevoRegistro(idUsuario, Ambito.ADICCIONES),
+                val fecha = obtenerFechaActual()
+                val idLocal = dao.crearRegistroAdicciones(
+                    nuevoRegistro(idUsuario, Ambito.ADICCIONES).copy(fechaHora = fecha),
                     detalle
                 )
 
+                val sincronizado = sincronizarRegistro(
+                    idLocal, idUsuario, Ambito.ADICCIONES, fecha,
+                    mapOf("nivelImpulsoCraving" to nivelImpulso,
+                        "desencadenante" to desencadenante.trim(),
+                        "accionProtectora" to accionProtectora.trim(),
+                        "estadoObjetivo" to estadoObjetivo.trim())
+                )
+
                 guardadoCorrectamente = true
-                mensaje = "Registro de Adicciones guardado correctamente"
+                mensaje = if (sincronizado) "Registro de Adicciones guardado y sincronizado" else
+                    "Guardado en el teléfono; pendiente de sincronizar con el servidor"
 
             } catch (e: Exception) {
 

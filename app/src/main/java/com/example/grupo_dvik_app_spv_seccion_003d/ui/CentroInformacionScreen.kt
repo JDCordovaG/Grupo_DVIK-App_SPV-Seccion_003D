@@ -11,20 +11,34 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.grupo_dvik_app_spv_seccion_003d.model.Ambito
+import com.example.grupo_dvik_app_spv_seccion_003d.viewmodel.CentroInformacionViewModel
 
 @Composable
 fun CentroInformacionScreen(
     onVolver: () -> Unit,
-    onRegistrarAmbito: (Ambito) -> Unit
+    onRegistrarAmbito: (Ambito) -> Unit,
+    centroViewModel: CentroInformacionViewModel = viewModel()
 ) {
+
+    val uiState by
+    centroViewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        centroViewModel.cargarAmbitos()
+    }
 
     Column(
         modifier = Modifier
@@ -51,102 +65,101 @@ fun CentroInformacionScreen(
             Text("Volver al inicio")
         }
 
-        Ambito.entries.forEach { ambito ->
+        when {
 
-            val explicacion = when (ambito) {
+            uiState.cargando -> {
 
-                Ambito.NEURODESARROLLO ->
-                    "Este ámbito permite organizar experiencias relacionadas con rutinas, tareas y estrategias personales."
+                CircularProgressIndicator()
 
-                Ambito.DBT ->
-                    "DBT significa Terapia Dialéctico-Conductual. Incluye habilidades para reconocer emociones y responder a situaciones difíciles."
-
-                Ambito.ANIMO ->
-                    "Permite identificar cómo te sientes y registrar las situaciones relacionadas con tu estado de ánimo."
-
-                Ambito.ADICCIONES ->
-                    "Permite registrar impulsos, situaciones desencadenantes y acciones protectoras relacionadas con objetivos personales."
+                Text("Cargando información...")
             }
 
-            val contenido = when (ambito) {
+            uiState.error != null -> {
 
-                Ambito.NEURODESARROLLO ->
-                    "Rutina o tarea, contexto, estrategia utilizada y resultado percibido."
+                Text(
+                    text = uiState.error ?: "Error",
+                    color = MaterialTheme.colorScheme.error
+                )
 
-                Ambito.DBT ->
-                    "Habilidad utilizada, situación o emoción, intensidad emocional y utilidad percibida."
-
-                Ambito.ANIMO ->
-                    "Categoría de ánimo, nivel de intensidad, contexto y nota opcional."
-
-                Ambito.ADICCIONES ->
-                    "Nivel de impulso, desencadenante, acción protectora y estado del objetivo."
-            }
-
-            val ejemplo = when (ambito) {
-
-                Ambito.NEURODESARROLLO ->
-                    "Organicé mis tareas con una lista y logré terminar una actividad pendiente."
-
-                Ambito.DBT ->
-                    "Durante una discusión utilicé STOP para detenerme antes de responder."
-
-                Ambito.ANIMO ->
-                    "Hoy me sentí bien después de compartir tiempo con mi familia."
-
-                Ambito.ADICCIONES ->
-                    "Identifiqué una situación que generó un impulso y elegí una actividad alternativa."
-            }
-
-            Card(
-                modifier = Modifier.fillMaxWidth()
-            ) {
-
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                Button(
+                    onClick = {
+                        centroViewModel.cargarAmbitos()
+                    }
                 ) {
+                    Text("Reintentar")
+                }
+            }
 
-                    Text(
-                        text = ambito.nombre,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+            else -> {
 
-                    Text(
-                        text = "¿Qué es?",
-                        fontWeight = FontWeight.Bold
-                    )
+                OutlinedButton(
+                    onClick = {
+                        centroViewModel.cargarAmbitos()
+                    }
+                ) {
+                    Text("Recargar información")
+                }
 
-                    Text(explicacion)
+                uiState.datos.forEach { dato ->
 
-                    Text(
-                        text = "¿Qué puedes registrar?",
-                        fontWeight = FontWeight.Bold
-                    )
+                    val ambito = Ambito.entries.find {
+                        it.id == dato.id
+                    }
 
-                    Text(contenido)
-
-                    Text(
-                        text = "Ejemplo",
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Text(ejemplo)
-
-                    Spacer(
-                        modifier = Modifier.height(4.dp)
-                    )
-
-                    Button(
-                        onClick = {
-                            onRegistrarAmbito(ambito)
-                        },
+                    Card(
                         modifier = Modifier.fillMaxWidth()
                     ) {
 
-                        Text("Registrar en ${ambito.nombre}")
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement =
+                                Arrangement.spacedBy(10.dp)
+                        ) {
+
+                            Text(
+                                text = dato.nombre,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+
+                            Text(
+                                text = "¿Qué es?",
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            Text(dato.explicacion)
+
+                            Text(
+                                text = "¿Qué puedes registrar?",
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            Text(dato.contenido)
+
+                            Text(
+                                text = "Ejemplo",
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            Text(dato.ejemplo)
+
+                            Spacer(
+                                modifier = Modifier.height(4.dp)
+                            )
+
+                            if (ambito != null) {
+
+                                Button(
+                                    onClick = {
+                                        onRegistrarAmbito(ambito)
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text("Registrar en ${dato.nombre}")
+                                }
+                            }
+                        }
                     }
                 }
             }

@@ -1,10 +1,12 @@
 package com.example.grupo_dvik_app_spv_seccion_003d.data.entity
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
 @Entity(
-    tableName = "registros"
+    tableName = "registros",
+    indices = [Index(value = ["idRegistroRemoto"], unique = true)]
 )
 data class RegistroEntity(
 
@@ -19,5 +21,7 @@ data class RegistroEntity(
 
     val fechaHora: String,
 
-    val estadoSincronizacion: String
+    val estadoSincronizacion: String,
+
+    val idRegistroRemoto: Int? = null
 )

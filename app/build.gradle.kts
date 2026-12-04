@@ -104,6 +104,24 @@ dependencies {
         "androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7"
     )
 
+    // Retrofit y Gson
+    implementation(
+        platform("com.squareup.retrofit2:retrofit-bom:3.0.0")
+    )
+
+    implementation(
+        "com.squareup.retrofit2:retrofit"
+    )
+
+    implementation(
+        "com.squareup.retrofit2:converter-gson"
+    )
+
+    // Observacion de StateFlow desde Compose
+    implementation(
+        "androidx.lifecycle:lifecycle-runtime-compose:2.11.0"
+    )
+
     testImplementation(
         libs.junit
     )

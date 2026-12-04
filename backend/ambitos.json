@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "nombre": "Neurodesarrollo",
+    "explicacion": "Permite organizar experiencias relacionadas con rutinas, tareas y estrategias personales.",
+    "contenido": "Rutina o tarea, contexto, estrategia utilizada y resultado percibido.",
+    "ejemplo": "Organicé mis tareas con una lista y logré terminar una actividad pendiente."
+  },
+  {
+    "id": 2,
+    "nombre": "DBT",
+    "explicacion": "Incluye habilidades para reconocer emociones y responder a situaciones difíciles.",
+    "contenido": "Habilidad utilizada, situación o emoción, intensidad emocional y utilidad percibida.",
+    "ejemplo": "Durante una discusión utilicé STOP para detenerme antes de responder."
+  },
+  {
+    "id": 3,
+    "nombre": "Estado de Ánimo",
+    "explicacion": "Permite identificar cómo te sientes y registrar situaciones relacionadas con tu estado de ánimo.",
+    "contenido": "Categoría de ánimo, nivel de intensidad, contexto y nota opcional.",
+    "ejemplo": "Hoy me sentí bien después de compartir tiempo con mi familia."
+  },
+  {
+    "id": 4,
+    "nombre": "Adicciones e Impulsos",
+    "explicacion": "Permite registrar impulsos, situaciones desencadenantes y acciones protectoras.",
+    "contenido": "Nivel de impulso, desencadenante, acción protectora y estado del objetivo.",
+    "ejemplo": "Identifiqué una situación que generó un impulso y elegí una actividad alternativa."
+  }
+]
