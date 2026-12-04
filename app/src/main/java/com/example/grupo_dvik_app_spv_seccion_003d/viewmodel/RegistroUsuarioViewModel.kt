@@ -18,6 +18,7 @@ import retrofit2.HttpException
 import com.example.grupo_dvik_app_spv_seccion_003d.validation.Validaciones
 import kotlinx.coroutines.launch
 import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_2_3
+import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_3_4
 
 class RegistroUsuarioViewModel(
     application: Application
@@ -29,7 +30,7 @@ class RegistroUsuarioViewModel(
             AppDatabase::class.java,
             "mente_en_equilibrio.db"
         )
-            .addMigrations(MIGRACION_1_2, MIGRACION_2_3)
+            .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4)
             .build()
 
     private val repository =

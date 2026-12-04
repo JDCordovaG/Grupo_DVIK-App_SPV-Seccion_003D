@@ -371,7 +371,7 @@ Grupo_DVIK-App_SPV-Seccion_003D/
 La aplicación utiliza una base de datos SQLite administrada mediante Room.
 
 **Nombre:** `mente_en_equilibrio.db`  
-**Versión:** 3
+**Versión:** 4
 
 ### Tablas principales
 
@@ -401,10 +401,11 @@ La aplicación utiliza migraciones de base de datos para conservar la compatibil
 
 - Migración de versión 1 a 2.
 - Migración de versión 2 a 3.
+- Migración de versión 3 a 4, que agrega el identificador del registro remoto para evitar duplicados.
 
-Las fotografías del perfil se guardan como archivos locales y su ruta se registra en la base de datos.
+Las fotografías se guardan como archivos locales y, con una sesión activa, se respaldan en PostgreSQL. Al abrir Perfil se recupera la copia de la nube si existe.
 
-La integración remota no reemplaza la persistencia local de los usuarios ni de los registros personales.
+Room conserva una copia local para que la app siga mostrando los datos y pueda trabajar temporalmente sin conexión.
 
 ## 11. Funcionalidades principales
 
@@ -870,19 +871,19 @@ Toda la información utilizada durante las pruebas y demostraciones debe ser fic
 
 La aplicación permite realizar autorregistros y consultar contenidos educativos, pero no constituye un servicio de atención de salud ni una herramienta de diagnóstico.
 
-La información personal se almacena localmente mediante Room. La integración HTTP GET permite consultar únicamente contenidos educativos.
+La información personal se mantiene en Room y se sincroniza con PostgreSQL mediante la API REST. El Centro de Información consulta los ámbitos desde el endpoint público.
 
-El Centro de Información sigue obteniendo sus contenidos desde el archivo JSON estático de GitHub. Se agregó un backend REST independiente para cuentas y registros; la aplicación Android aún no sincroniza automáticamente sus datos Room con ese backend.
+El backend independiente almacena cuentas, registros y fotografías de perfil en PostgreSQL.
 
 ## 17. Backend REST independiente
 
-La carpeta `backend/` contiene el servicio REST en Node.js para despliegue público y una variante SQLite para desarrollo local. La app usa HTTPS para registro, login y envío de los registros nuevos.
+La carpeta `backend/` contiene el servicio REST en Node.js para despliegue público y una variante SQLite para desarrollo local. La app usa HTTPS para registro, login y sincronización.
 
 El desarrollo local se inicia desde `backend` con `node server.js`. El despliegue público se define en `render.yaml` y usa PostgreSQL existente en Render. La aplicación Android apunta a `https://mente-equilibrio-api-4mgi.onrender.com/`.
 
 Incluye registro e inicio de sesión, hash de contraseñas PBKDF2 y endpoints autenticados para crear, listar, consultar, editar y eliminar registros. Los registros quedan asociados al usuario. Las rutas, despliegue y ejemplos PowerShell están en [backend/README.md](backend/README.md).
 
-Room mantiene una copia local para las pantallas actuales. Si no hay conexión, los registros creados permanecen en el teléfono como pendientes. La edición y eliminación desde la app aún no replican esos cambios al backend.
+Room mantiene una copia local. Al iniciar sesión, la aplicación descarga los registros respaldados y sube los pendientes; cada registro nuevo también se envía al backend y conserva su ID remoto. Si se crea un registro sin conexión, seguirá pendiente en el teléfono y no estará protegido frente a una desinstalación hasta que se sincronice. La foto se sube al tomarla cuando hay sesión; si falla la conexión, el perfil vuelve a intentar sincronizarla al abrirse. La edición y eliminación de registros desde las pantallas existentes aún no se replican en la nube.
 
 ---
 
