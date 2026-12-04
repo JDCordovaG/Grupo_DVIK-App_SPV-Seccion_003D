@@ -1,0 +1,17 @@
+{
+  "name": "mente-en-equilibrio-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend REST de Mente en Equilibrio con PostgreSQL",
+  "main": "server-postgres.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server-postgres.js",
+    "start:local": "node server.js"
+  },
+  "dependencies": {
+    "pg": "^8.16.3"
+  }
+}

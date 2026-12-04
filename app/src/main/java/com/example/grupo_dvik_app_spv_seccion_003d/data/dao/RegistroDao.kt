@@ -57,6 +57,9 @@ interface RegistroDao {
         nuevoEstado: String
     ): Int
 
+    @Query("UPDATE registros SET estadoSincronizacion = :estado WHERE idRegistro = :idRegistro AND idUsuario = :idUsuario")
+    suspend fun actualizarEstadoSincronizacion(idRegistro: Int, idUsuario: Int, estado: String): Int
+
     @Query(
         """
         DELETE FROM registros
