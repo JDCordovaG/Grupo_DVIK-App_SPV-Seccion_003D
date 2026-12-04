@@ -20,6 +20,8 @@ El archivo `../render.yaml` declara la API pública y la conecta a la base `buil
 | GET | `/api/ambitos.json` | Público | Información educativa de los cuatro ámbitos |
 | POST | `/api/auth/registro` | Público | Crear cuenta; JSON `{"nombreUsuario":"Ana01","contrasena":"Clave123"}` |
 | POST | `/api/auth/login` | Público | Iniciar sesión con las mismas claves |
+| GET | `/api/perfil/foto` | Bearer | Recuperar la foto del usuario (`fotoBase64`, o `null`) |
+| PUT | `/api/perfil/foto` | Bearer | Guardar foto JPEG Base64 del usuario (máximo 1,5 MB) |
 | GET | `/api/registros` | Bearer | Listar los registros del usuario autenticado |
 | POST | `/api/registros` | Bearer | Crear un registro |
 | GET | `/api/registros/{id}` | Bearer | Consultar un registro propio |
@@ -28,7 +30,7 @@ El archivo `../render.yaml` declara la API pública y la conecta a la base `buil
 
 Ejemplo de registro: `{"idAmbito":3,"fechaHora":"2026-12-01T10:30:00","estadoSincronizacion":"sincronizado","datos":{"categoria":"Tranquilo","intensidad":3,"nota":"Paseo"}}`. `idAmbito` acepta 1 Neurodesarrollo, 2 DBT, 3 Ánimo o 4 Adicciones e impulsos. Los detalles específicos se guardan en `datos` como JSON para soportar los cuatro formularios.
 
-El token firmado se devuelve en registro/login. Envíalo como `Authorization: Bearer <token>` en cada ruta protegida. Expira a los 30 días y se mantiene válido tras reinicios del servicio. Las contraseñas se almacenan con PBKDF2-HMAC-SHA256 y sal aleatoria. La API no guarda fotografía de perfil.
+El token firmado se devuelve en registro/login. Envíalo como `Authorization: Bearer <token>` en cada ruta protegida. Expira a los 30 días y se mantiene válido tras reinicios del servicio. Las contraseñas se almacenan con PBKDF2-HMAC-SHA256 y sal aleatoria. Las fotos se guardan como JPEG Base64 en el perfil del usuario en PostgreSQL.
 
 Prueba rápida desde PowerShell:
 
@@ -40,4 +42,4 @@ Invoke-RestMethod http://localhost:8000/api/registros -Method Post -Headers $cab
 Invoke-RestMethod http://localhost:8000/api/registros -Headers $cabeceras
 ```
 
-La aplicación Android registra e inicia sesión contra estos endpoints. Cada registro nuevo se guarda primero en Room y después se envía al backend; si no hay conexión, permanece en el teléfono con estado pendiente y la app avisa al usuario. Room sigue siendo la fuente del historial mostrado por las pantallas existentes. La edición y eliminación desde la app aún no replican sus cambios al servidor.
+La aplicación Android registra e inicia sesión contra estos endpoints. Cada registro nuevo se guarda primero en Room y después se envía al backend. Al iniciar sesión, descarga la lista remota, la restaura en Room y sube los registros locales aún no vinculados a un ID remoto. La foto se sube al guardarse y se recupera al abrir Perfil. Si no hay conexión, los registros nuevos quedan localmente pendientes; una desinstalación antes de sincronizarlos los eliminaría del teléfono. La edición y eliminación de registros desde la app aún no sincroniza sus cambios.

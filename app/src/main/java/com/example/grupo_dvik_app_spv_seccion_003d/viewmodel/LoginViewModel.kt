@@ -15,9 +15,11 @@ import com.example.grupo_dvik_app_spv_seccion_003d.repository.UsuarioRepository
 import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.BackendSession
 import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.CredencialesRemotas
 import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.RetrofitClient
+import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.SincronizacionNube
 import com.example.grupo_dvik_app_spv_seccion_003d.validation.Validaciones
 import kotlinx.coroutines.launch
 import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_2_3
+import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_3_4
 
 class LoginViewModel(
     application: Application
@@ -32,7 +34,7 @@ class LoginViewModel(
             AppDatabase::class.java,
             "mente_en_equilibrio.db"
         )
-            .addMigrations(MIGRACION_1_2, MIGRACION_2_3)
+            .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4)
             .build()
 
     private val repository =
@@ -135,6 +137,16 @@ class LoginViewModel(
                         usuario.idUsuario,
                         sesionRemota.token
                     )
+
+                    try {
+                        SincronizacionNube(database).restaurarYSubirPendientes(
+                            usuario.idUsuario,
+                            sesionRemota.token
+                        )
+                    } catch (_: Exception) {
+                        // Login remains available; records stay cached locally and
+                        // can be synchronized on a later successful login.
+                    }
 
                     mensaje = ""
 

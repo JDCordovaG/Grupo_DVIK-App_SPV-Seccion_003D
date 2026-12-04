@@ -6,6 +6,7 @@ import retrofit2.http.Body
 import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.PUT
 
 interface ApiService {
 
@@ -39,6 +40,17 @@ interface ApiService {
         @Path("id") id: Int
     )
 
+    @GET("api/perfil/foto")
+    suspend fun obtenerFotoPerfil(
+        @Header("Authorization") authorization: String
+    ): FotoPerfilRemota
+
+    @PUT("api/perfil/foto")
+    suspend fun guardarFotoPerfil(
+        @Header("Authorization") authorization: String,
+        @Body body: FotoPerfilRemota
+    ): FotoPerfilRemota
+
     @GET("api/ambitos.json")
     suspend fun obtenerAmbitos(): List<AmbitoRemoto>
 }
@@ -60,3 +72,5 @@ data class RegistroRemotoResponse(
     val estadoSincronizacion: String,
     val datos: Map<String, Any?>
 )
+
+data class FotoPerfilRemota(val fotoBase64: String?)

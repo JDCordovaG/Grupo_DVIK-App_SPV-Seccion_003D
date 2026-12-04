@@ -26,12 +26,12 @@ function json(res, status, value) {
   res.end(body);
 }
 
-async function body(req) {
+async function body(req, maxBytes = 65536) {
   const chunks = [];
   let length = 0;
   for await (const chunk of req) {
     length += chunk.length;
-    if (length > 65536) throw Object.assign(new Error('Cuerpo demasiado grande'), { status: 413 });
+    if (length > maxBytes) throw Object.assign(new Error('Cuerpo demasiado grande'), { status: 413 });
     chunks.push(chunk);
   }
   try {
@@ -142,6 +142,29 @@ async function handle(req, res) {
 
   const uid = userFrom(req);
   if (!uid) return json(res, 401, { error: 'Autenticación requerida' });
+
+  if (route === '/api/perfil/foto' && req.method === 'GET') {
+    const result = await pool.query(
+      'SELECT foto_base64 AS "fotoBase64" FROM mente_equilibrio_usuarios WHERE id_usuario=$1',
+      [uid]
+    );
+    return json(res, 200, { fotoBase64: result.rows[0]?.fotoBase64 || null });
+  }
+  if (route === '/api/perfil/foto' && req.method === 'PUT') {
+    const input = await body(req, 2_100_000);
+    const foto = input.fotoBase64;
+    if (typeof foto !== 'string' || foto.length === 0 || foto.length > 2_000_000 ||
+        !/^[A-Za-z0-9+/]+={0,2}$/.test(foto)) {
+      return json(res, 400, { error: 'La foto debe ser una imagen JPEG Base64 de hasta 1.5 MB' });
+    }
+    const bytes = Buffer.from(foto, 'base64');
+    if (bytes.length > 1_500_000 || bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) {
+      return json(res, 400, { error: 'La foto debe ser una imagen JPEG válida de hasta 1.5 MB' });
+    }
+    await pool.query('UPDATE mente_equilibrio_usuarios SET foto_base64=$1 WHERE id_usuario=$2', [foto, uid]);
+    return json(res, 200, { fotoBase64: foto });
+  }
+
   const matched = route.match(/^\/api\/registros(?:\/(\d+))?$/);
   if (!matched) return json(res, 404, { error: 'Endpoint no encontrado' });
   const id = matched[1] ? Number(matched[1]) : null;
@@ -186,7 +209,9 @@ async function main() {
   await pool.query(`CREATE TABLE IF NOT EXISTS mente_equilibrio_usuarios (
     id_usuario SERIAL PRIMARY KEY, nombre_usuario TEXT NOT NULL,
     nombre_normalizado TEXT NOT NULL UNIQUE, contrasena_hash TEXT NOT NULL,
-    contrasena_sal TEXT NOT NULL, creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW())`);
+    contrasena_sal TEXT NOT NULL, foto_base64 TEXT,
+    creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW())`);
+  await pool.query('ALTER TABLE mente_equilibrio_usuarios ADD COLUMN IF NOT EXISTS foto_base64 TEXT');
   await pool.query(`CREATE TABLE IF NOT EXISTS mente_equilibrio_registros (
     id_registro SERIAL PRIMARY KEY,
     id_usuario INTEGER NOT NULL REFERENCES mente_equilibrio_usuarios(id_usuario) ON DELETE CASCADE,

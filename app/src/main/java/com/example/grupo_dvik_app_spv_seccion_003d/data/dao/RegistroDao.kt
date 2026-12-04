@@ -33,6 +33,9 @@ interface RegistroDao {
         registro: RegistroEntity
     )
 
+    @Insert
+    suspend fun insertarDesdeNube(registro: RegistroEntity): Long
+
     @Update
     suspend fun actualizar(
         registro: RegistroEntity
@@ -82,6 +85,15 @@ interface RegistroDao {
     suspend fun obtenerPorId(
         id: Int
     ): RegistroEntity?
+
+    @Query("SELECT * FROM registros WHERE idRegistroRemoto = :idRemoto LIMIT 1")
+    suspend fun obtenerPorIdRemoto(idRemoto: Int): RegistroEntity?
+
+    @Query("SELECT * FROM registros WHERE idUsuario = :idUsuario ORDER BY idRegistro ASC")
+    suspend fun obtenerTodosDelUsuario(idUsuario: Int): List<RegistroEntity>
+
+    @Query("UPDATE registros SET idRegistroRemoto = :idRemoto, estadoSincronizacion = :estado WHERE idRegistro = :idLocal AND idUsuario = :idUsuario")
+    suspend fun vincularRegistroRemoto(idLocal: Int, idUsuario: Int, idRemoto: Int, estado: String): Int
 
     @Query(
         "SELECT COUNT(*) FROM registros"

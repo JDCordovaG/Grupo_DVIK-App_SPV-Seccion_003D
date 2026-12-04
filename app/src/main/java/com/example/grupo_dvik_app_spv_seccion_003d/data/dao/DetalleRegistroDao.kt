@@ -2,6 +2,7 @@ package com.example.grupo_dvik_app_spv_seccion_003d.data.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
@@ -27,6 +28,9 @@ interface DetalleRegistroDao {
         detalle: DetalleNeurodesarrolloEntity
     )
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun guardarNeurodesarrolloRemoto(detalle: DetalleNeurodesarrolloEntity)
+
     @Update
     suspend fun actualizarNeurodesarrollo(
         detalle: DetalleNeurodesarrolloEntity
@@ -45,6 +49,9 @@ interface DetalleRegistroDao {
     suspend fun insertarDbt(
         detalle: DetalleDbtEntity
     )
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun guardarDbtRemoto(detalle: DetalleDbtEntity)
 
     @Update
     suspend fun actualizarDbt(
@@ -65,6 +72,9 @@ interface DetalleRegistroDao {
         detalle: DetalleAnimoEntity
     )
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun guardarAnimoRemoto(detalle: DetalleAnimoEntity)
+
     @Update
     suspend fun actualizarAnimo(
         detalle: DetalleAnimoEntity
@@ -83,6 +93,9 @@ interface DetalleRegistroDao {
     suspend fun insertarAdicciones(
         detalle: DetalleAdiccionesEntity
     )
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun guardarAdiccionesRemoto(detalle: DetalleAdiccionesEntity)
 
     @Update
     suspend fun actualizarAdicciones(
@@ -108,6 +121,9 @@ interface DetalleRegistroDao {
     )
     suspend fun obtenerHabilidades():
             List<HabilidadDbtEntity>
+
+    @Query("SELECT * FROM catalogo_habilidades_dbt WHERE nombreHabilidad = :nombre LIMIT 1")
+    suspend fun obtenerHabilidadPorNombre(nombre: String): HabilidadDbtEntity?
 
     // Guardar registro y detalle juntos
 
