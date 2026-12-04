@@ -1,6 +1,7 @@
 // Public REST API for Render + managed PostgreSQL (Node 22+).
 const http = require('node:http');
 const crypto = require('node:crypto');
+const ambitos = require('./ambitos.json');
 const { Pool } = require('pg');
 
 const pool = new Pool({
@@ -99,6 +100,9 @@ async function handle(req, res) {
     } catch {
       return json(res, 503, { status: 'error', database: 'unavailable' });
     }
+  }
+  if (req.method === 'GET' && route === '/api/ambitos.json') {
+    return json(res, 200, ambitos);
   }
 
   if (req.method === 'POST' && ['/api/auth/registro', '/api/auth/login'].includes(route)) {

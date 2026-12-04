@@ -3,6 +3,7 @@
 const http = require('node:http');
 const crypto = require('node:crypto');
 const path = require('node:path');
+const ambitos = require('./ambitos.json');
 const { DatabaseSync } = require('node:sqlite');
 
 const host = process.env.MENTE_HOST || '0.0.0.0';
@@ -118,6 +119,9 @@ function handle(req, res) {
   if (req.method === 'OPTIONS') return send(res, 204, {});
   if (req.method === 'GET' && route === '/health') {
     return send(res, 200, { status: 'ok', service: 'mente-en-equilibrio' });
+  }
+  if (req.method === 'GET' && route === '/api/ambitos.json') {
+    return send(res, 200, ambitos);
   }
 
   try {
