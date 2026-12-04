@@ -17,6 +17,7 @@ El archivo `../render.yaml` declara la API pública y la conecta a la base `buil
 | Método | Ruta | Acceso | Uso |
 | --- | --- | --- | --- |
 | GET | `/health` | Público | Estado del backend |
+| GET | `/api/ambitos.json` | Público | Información educativa de los cuatro ámbitos |
 | POST | `/api/auth/registro` | Público | Crear cuenta; JSON `{"nombreUsuario":"Ana01","contrasena":"Clave123"}` |
 | POST | `/api/auth/login` | Público | Iniciar sesión con las mismas claves |
 | GET | `/api/registros` | Bearer | Listar los registros del usuario autenticado |
