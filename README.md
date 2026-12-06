@@ -883,7 +883,7 @@ El desarrollo local se inicia desde `backend` con `node server.js`. El despliegu
 
 Incluye registro e inicio de sesión, hash de contraseñas PBKDF2 y endpoints autenticados para crear, listar, consultar, editar y eliminar registros. Los registros quedan asociados al usuario. Las rutas, despliegue y ejemplos PowerShell están en [backend/README.md](backend/README.md).
 
-Room mantiene una copia local. Al iniciar sesión, la aplicación descarga los registros respaldados y sube los pendientes; cada registro nuevo también se envía al backend y conserva su ID remoto. Si se crea un registro sin conexión, seguirá pendiente en el teléfono y no estará protegido frente a una desinstalación hasta que se sincronice. La foto se sube al tomarla cuando hay sesión; si falla la conexión, el perfil vuelve a intentar sincronizarla al abrirse. La edición y eliminación de registros desde las pantallas existentes aún no se replican en la nube.
+Room mantiene una copia local. Cada registro nuevo se envía al backend y conserva su ID remoto; los registros locales pendientes se reintentan al iniciar sesión. Si se crea un registro sin conexión, seguirá pendiente en el teléfono y no estará respaldado hasta que se sincronice. La edición y eliminación de registros sincronizados también se reflejan en PostgreSQL. Las fotos se guardan en el backend y se pueden recuperar al abrir el perfil si no hay una copia local. El historial remoto todavía no se descarga automáticamente a Room en otro dispositivo.
 
 ---
 
