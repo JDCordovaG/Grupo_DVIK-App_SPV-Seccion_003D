@@ -15,6 +15,7 @@ import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_3_4
 import com.example.grupo_dvik_app_spv_seccion_003d.data.entity.UsuarioEntity
 import com.example.grupo_dvik_app_spv_seccion_003d.repository.UsuarioRepository
 import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.BackendSession
+import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.SincronizadorRemoto
 import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.CredencialesRemotas
 import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.RetrofitClient
 import com.example.grupo_dvik_app_spv_seccion_003d.validation.Validaciones
@@ -144,6 +145,14 @@ class LoginViewModel(
                         usuario.idUsuario,
                         sesionRemota.token
                     )
+
+                    viewModelScope.launch {
+                        SincronizadorRemoto.sincronizarPendientes(
+                            getApplication(),
+                            database,
+                            usuario.idUsuario
+                        )
+                    }
 
                     mensaje = ""
 
