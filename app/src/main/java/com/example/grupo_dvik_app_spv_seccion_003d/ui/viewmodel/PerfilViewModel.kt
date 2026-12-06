@@ -15,9 +15,13 @@ import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_1_2
 import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_2_3
 import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_3_4
 import com.example.grupo_dvik_app_spv_seccion_003d.repository.UsuarioRepository
+import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.BackendSession
+import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.RetrofitClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.asRequestBody
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -82,16 +86,29 @@ class PerfilViewModel(
 
                     val ruta = usuario?.fotoRuta
 
-                    if (ruta != null) {
+                    val local = ruta?.let { BitmapFactory.decodeFile(it) }
+                    if (local != null) return@withContext local
 
-                        BitmapFactory.decodeFile(
-                            ruta
-                        )
+                    val token = BackendSession.token(
+                        getApplication(), idUsuario
+                    ) ?: return@withContext null
 
-                    } else {
+                    val response = RetrofitClient.api.obtenerFotoPerfil(
+                        "Bearer $token"
+                    )
+                    if (!response.isSuccessful) return@withContext null
 
-                        null
-                    }
+                    val bytes = response.body()?.bytes()
+                        ?: return@withContext null
+                    val archivo = File(
+                        getApplication<Application>().filesDir,
+                        "perfil_usuario_$idUsuario.jpg"
+                    )
+                    archivo.writeBytes(bytes)
+                    repository.actualizarFotoRuta(
+                        idUsuario, archivo.absolutePath
+                    )
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                 }
 
                 if (idUsuarioActual == idUsuario) {
@@ -167,12 +184,38 @@ class PerfilViewModel(
                     }
                 }
 
+                val sincronizada = try {
+                    val token = BackendSession.token(
+                        getApplication(), idUsuario
+                    )
+                    if (token == null) {
+                        false
+                    } else {
+                        val archivo = File(
+                            getApplication<Application>().filesDir,
+                            "perfil_usuario_$idUsuario.jpg"
+                        )
+                        val response = withContext(Dispatchers.IO) {
+                            RetrofitClient.api.guardarFotoPerfil(
+                                "Bearer $token",
+                                archivo.asRequestBody("image/jpeg".toMediaType())
+                            )
+                        }
+                    response.guardada
+                    }
+                } catch (_: Exception) {
+                    false
+                }
+
                 if (idUsuarioActual == idUsuario) {
 
                     fotoPerfil = bitmap
 
-                    mensaje =
-                        "Fotografía guardada correctamente"
+                    mensaje = if (sincronizada) {
+                        "Fotografía guardada y sincronizada con la nube"
+                    } else {
+                        "Fotografía guardada localmente; no se pudo sincronizar"
+                    }
                 }
 
             } catch (e: Exception) {

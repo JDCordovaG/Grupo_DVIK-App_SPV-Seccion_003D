@@ -14,6 +14,10 @@ import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_2_3
 import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_3_4
 import com.example.grupo_dvik_app_spv_seccion_003d.data.entity.HabilidadDbtEntity
 import com.example.grupo_dvik_app_spv_seccion_003d.data.entity.RegistroEntity
+import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.BackendSession
+import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.DetalleRegistroRemoto
+import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.RegistroRemoto
+import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.RetrofitClient
 import com.example.grupo_dvik_app_spv_seccion_003d.model.Ambito
 import kotlinx.coroutines.launch
 
@@ -543,8 +547,19 @@ class DetalleRegistroViewModel(
                     actual.idAmbito
                 )
 
+                val sincronizado = sincronizarRegistroRemoto(actual)
+                registroDao.actualizarEstadoSincronizacion(
+                    actual.idRegistro,
+                    idUsuarioActual,
+                    if (sincronizado) "Sincronizado" else "Pendiente"
+                )
+
                 editando = false
-                mensaje = "Cambios guardados correctamente"
+                mensaje = if (sincronizado) {
+                    "Cambios guardados y sincronizados"
+                } else {
+                    "Cambios guardados localmente; se sincronizarán al iniciar sesión"
+                }
 
             } catch (e: Exception) {
 
@@ -554,6 +569,81 @@ class DetalleRegistroViewModel(
 
                 guardando = false
             }
+        }
+    }
+
+    private suspend fun sincronizarRegistroRemoto(
+        registro: RegistroEntity
+    ): Boolean {
+        val token = BackendSession.token(
+            getApplication(), registro.idUsuario
+        ) ?: return false
+
+        val detalle = when (registro.idAmbito) {
+            Ambito.NEURODESARROLLO.id -> detalleDao
+                .obtenerNeurodesarrollo(registro.idRegistro)?.let {
+                    DetalleRegistroRemoto(
+                        rutinaTarea = it.rutinaTarea,
+                        contexto = it.contexto,
+                        estrategiaUtilizada = it.estrategiaUtilizada,
+                        resultadoPercibido = it.resultadoPercibido
+                    )
+                }
+            Ambito.DBT.id -> detalleDao.obtenerDbt(registro.idRegistro)?.let {
+                DetalleRegistroRemoto(
+                    idHabilidad = it.idHabilidad,
+                    nombreHabilidad = detalleDao
+                        .obtenerHabilidadPorId(it.idHabilidad)?.nombreHabilidad,
+                    situacionEmocion = it.situacionEmocion,
+                    nivelIntensidad = it.nivelIntensidad,
+                    utilidadPercibida = it.utilidadPercibida
+                )
+            }
+            Ambito.ANIMO.id -> detalleDao.obtenerAnimo(registro.idRegistro)?.let {
+                DetalleRegistroRemoto(
+                    categoriaAnimo = it.categoriaAnimo,
+                    nivelIntensidad = it.nivelIntensidad,
+                    contexto = it.contexto,
+                    notaOpcional = it.notaOpcional
+                )
+            }
+            Ambito.ADICCIONES.id -> detalleDao
+                .obtenerAdicciones(registro.idRegistro)?.let {
+                    DetalleRegistroRemoto(
+                        nivelImpulsoCraving = it.nivelImpulsoCraving,
+                        desencadenante = it.desencadenante,
+                        accionProtectora = it.accionProtectora,
+                        estadoObjetivo = it.estadoObjetivo
+                    )
+                }
+            else -> null
+        } ?: return false
+
+        return try {
+            val remoto = RegistroRemoto(
+                registro.idAmbito,
+                registro.fechaHora,
+                detalle
+            )
+            if (registro.idRegistroRemoto == null) {
+                val created = RetrofitClient.api.guardarRegistro(
+                    "Bearer $token", remoto
+                )
+                registroDao.vincularRegistroRemoto(
+                    registro.idRegistro,
+                    registro.idUsuario,
+                    created.idRegistro,
+                    "Sincronizado"
+                ) > 0
+            } else {
+                RetrofitClient.api.actualizarRegistroRemoto(
+                    "Bearer $token",
+                    registro.idRegistroRemoto,
+                    remoto
+                ).actualizado
+            }
+        } catch (_: Exception) {
+            false
         }
     }
 

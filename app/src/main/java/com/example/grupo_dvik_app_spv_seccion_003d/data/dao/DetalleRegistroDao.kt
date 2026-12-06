@@ -122,6 +122,9 @@ interface DetalleRegistroDao {
     suspend fun obtenerHabilidades():
             List<HabilidadDbtEntity>
 
+    @Query("SELECT * FROM catalogo_habilidades_dbt WHERE idHabilidad = :id LIMIT 1")
+    suspend fun obtenerHabilidadPorId(id: Int): HabilidadDbtEntity?
+
     @Query("SELECT * FROM catalogo_habilidades_dbt WHERE nombreHabilidad = :nombre LIMIT 1")
     suspend fun obtenerHabilidadPorNombre(nombre: String): HabilidadDbtEntity?
 
