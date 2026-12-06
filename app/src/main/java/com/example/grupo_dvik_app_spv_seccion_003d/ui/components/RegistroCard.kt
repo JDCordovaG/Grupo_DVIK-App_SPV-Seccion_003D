@@ -50,7 +50,7 @@ fun RegistroCard(
             )
 
             Text(
-                text = "Estado: ${registro.estadoSincronizacion}"
+                text = "Almacenamiento: Local"
             )
 
             Spacer(

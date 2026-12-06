@@ -10,16 +10,16 @@ import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import com.example.grupo_dvik_app_spv_seccion_003d.data.database.AppDatabase
 import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_1_2
+import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_2_3
+import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_3_4
 import com.example.grupo_dvik_app_spv_seccion_003d.data.entity.UsuarioEntity
 import com.example.grupo_dvik_app_spv_seccion_003d.repository.UsuarioRepository
 import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.BackendSession
+import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.SincronizadorRemoto
 import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.CredencialesRemotas
 import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.RetrofitClient
-import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.SincronizacionNube
 import com.example.grupo_dvik_app_spv_seccion_003d.validation.Validaciones
 import kotlinx.coroutines.launch
-import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_2_3
-import com.example.grupo_dvik_app_spv_seccion_003d.data.database.MIGRACION_3_4
 
 class LoginViewModel(
     application: Application
@@ -107,13 +107,18 @@ class LoginViewModel(
 
             try {
 
-                val usuarioLocal = repository.autenticarUsuario(nombre, contrasena)
-                val credenciales = CredencialesRemotas(nombre, contrasena)
+                val usuarioLocal =
+                    repository.autenticarUsuario(nombre, contrasena)
+
+                val credenciales =
+                    CredencialesRemotas(nombre, contrasena)
+
                 val sesionRemota = try {
+
                     RetrofitClient.api.iniciarSesion(credenciales)
+
                 } catch (error: retrofit2.HttpException) {
-                    // Existing local accounts are provisioned in the backend on
-                    // their first online login after this update.
+
                     if (error.code() == 401 && usuarioLocal != null &&
                         repository.obtenerPorNombre(nombre) != null
                     ) {
@@ -124,10 +129,13 @@ class LoginViewModel(
                 }
 
                 var usuario = usuarioLocal
-                // First login from a new phone: mirror the backend account in Room.
-                if (usuario == null && repository.obtenerPorNombre(nombre) == null) {
+
+                if (usuario == null &&
+                    repository.obtenerPorNombre(nombre) == null
+                ) {
                     repository.registrarUsuario(nombre, contrasena)
-                    usuario = repository.autenticarUsuario(nombre, contrasena)
+                    usuario =
+                        repository.autenticarUsuario(nombre, contrasena)
                 }
 
                 if (usuario != null) {
@@ -138,14 +146,12 @@ class LoginViewModel(
                         sesionRemota.token
                     )
 
-                    try {
-                        SincronizacionNube(database).restaurarYSubirPendientes(
-                            usuario.idUsuario,
-                            sesionRemota.token
+                    viewModelScope.launch {
+                        SincronizadorRemoto.sincronizarPendientes(
+                            getApplication(),
+                            database,
+                            usuario.idUsuario
                         )
-                    } catch (_: Exception) {
-                        // Login remains available; records stay cached locally and
-                        // can be synchronized on a later successful login.
                     }
 
                     mensaje = ""

@@ -115,7 +115,7 @@ fun DetalleRegistroScreen(
                         )
 
                         Text(
-                            "Sincronización: ${registro.estadoSincronizacion}"
+                            "Almacenamiento: Local"
                         )
                     }
                 }
