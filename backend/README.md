@@ -29,13 +29,37 @@ desplegado en Render.
 | GET | /api/ambitos.json | Centro de Información |
 | POST | /api/auth/registro | Registro de usuarios |
 | POST | /api/auth/login | Inicio de sesión |
+| GET | /api/registros | Registros del usuario autenticado |
+| POST | /api/registros | Guardar un registro y su detalle |
+| PUT | /api/registros/{idRegistro} | Actualizar un registro propio |
+| DELETE | /api/registros/{idRegistro} | Eliminar un registro propio |
+| GET | /api/perfil/foto | Obtener la foto del usuario autenticado |
+| POST | /api/perfil/foto | Guardar o reemplazar la foto de perfil |
 
 ## Almacenamiento de información
 
 ### Almacenamiento remoto
 
 PostgreSQL almacena las cuentas de usuario y las
-credenciales protegidas mediante PBKDF2-HMAC-SHA256.
+credenciales protegidas mediante PBKDF2-HMAC-SHA256,
+los registros personales y las fotos de perfil. Las
+rutas de registros y fotos requieren el token de sesión
+y siempre obtienen el usuario desde ese token.
+
+Al iniciar, el backend crea las tablas:
+
+- `mente_equilibrio_usuarios`
+- `mente_equilibrio_registros`
+- `mente_equilibrio_detalle_neurodesarrollo`
+- `mente_equilibrio_detalle_dbt`
+- `mente_equilibrio_detalle_animo`
+- `mente_equilibrio_detalle_adicciones`
+- `mente_equilibrio_fotos_perfil`
+
+Cada registro y foto referencia a su usuario con una
+clave foránea. Los detalles se guardan en la tabla del
+ámbito correspondiente; eliminar un usuario elimina
+sus registros, detalles y foto asociados.
 
 ### Almacenamiento local
 
@@ -49,8 +73,10 @@ interno del dispositivo para conservar:
 - Historial personal.
 - Fotografías de perfil.
 
-Los registros y las fotografías nuevos no se envían
-al servidor remoto.
+Room conserva una copia local. Los registros y fotos se
+envían al backend con la sesión del usuario. Si el envío
+no está disponible, permanecen en el teléfono y se
+reintentan al iniciar sesión nuevamente.
 
 ## Despliegue
 
@@ -71,6 +97,25 @@ Variables de entorno requeridas en producción:
 - DATABASE_URL
 - SESSION_SECRET
 - NODE_ENV
+
+`DATABASE_URL` debe contener la URL PostgreSQL completa de la base que
+usará el backend. Para usar Supabase, copia la cadena desde **Connect**
+en el Dashboard de Supabase y guárdala como `DATABASE_URL` en el servicio
+de Render. Para un backend Node.js persistente en una red IPv4, usa
+**Session pooler**; usa la conexión directa si confirmas que Render puede
+alcanzar el endpoint IPv6 de tu proyecto. No uses Transaction pooler para
+este backend persistente.
+
+No guardes la contraseña en este repositorio. El `render.yaml` declara
+`DATABASE_URL` con `sync: false`, así que Render no la sobrescribirá en
+futuras sincronizaciones del Blueprint. Debes crear o actualizar su valor
+manualmente en **Render → servicio → Environment**.
+
+Al iniciar, el backend crea las tablas anteriores en el esquema PostgreSQL
+predeterminado si aún no existen. Los datos que ya existan en la antigua
+base de Render no se copian automáticamente al cambiar `DATABASE_URL`;
+los registros que sigan en Room se subirán en el próximo inicio de sesión.
+La foto se guarda en `mente_equilibrio_fotos_perfil.imagen` como JPEG.
 
 El archivo server-postgres.js corresponde a la versión
 utilizada en Render.

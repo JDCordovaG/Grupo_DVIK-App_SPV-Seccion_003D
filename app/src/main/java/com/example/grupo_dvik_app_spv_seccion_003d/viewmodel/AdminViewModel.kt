@@ -9,6 +9,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.grupo_dvik_app_spv_seccion_003d.data.entity.RegistroEntity
+import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.BackendSession
+import com.example.grupo_dvik_app_spv_seccion_003d.data.remote.RetrofitClient
 import com.example.grupo_dvik_app_spv_seccion_003d.model.Registro
 import com.example.grupo_dvik_app_spv_seccion_003d.repository.RegistroRepository
 import com.example.grupo_dvik_app_spv_seccion_003d.validation.Validaciones
@@ -207,6 +209,29 @@ class AdminViewModel(
         }
 
         viewModelScope.launch {
+
+            val local = repository.obtener(registro.idRegistro)
+            val idRemoto = local?.idRegistroRemoto
+            if (idRemoto != null) {
+                val token = BackendSession.token(
+                    getApplication(), idActual
+                )
+                if (token == null) {
+                    mensaje = "Inicie sesión para eliminar el registro de la nube"
+                    return@launch
+                }
+                val remotoEliminado = try {
+                    RetrofitClient.api.eliminarRegistroRemoto(
+                        "Bearer $token", idRemoto
+                    ).eliminado
+                } catch (_: Exception) {
+                    false
+                }
+                if (!remotoEliminado) {
+                    mensaje = "No se pudo eliminar el registro de la nube"
+                    return@launch
+                }
+            }
 
             val eliminado =
                 repository.eliminarDelUsuario(
