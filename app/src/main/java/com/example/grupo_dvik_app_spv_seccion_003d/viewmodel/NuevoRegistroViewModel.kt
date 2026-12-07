@@ -1,4 +1,3 @@
-
 package com.example.grupo_dvik_app_spv_seccion_003d.viewmodel
 
 import android.app.Application
@@ -75,49 +74,8 @@ class NuevoRegistroViewModel(
 
             try {
 
-                val existentes = dao.obtenerHabilidades()
-
-                if (existentes.isEmpty()) {
-
-                    val habilidades = listOf(
-                        HabilidadDbtEntity(
-                            nombreHabilidad = "Observar",
-                            categoria = "Atención plena",
-                            descripcionEducativa =
-                                "Prestar atención a lo que ocurre."
-                        ),
-                        HabilidadDbtEntity(
-                            nombreHabilidad = "Describir",
-                            categoria = "Atención plena",
-                            descripcionEducativa =
-                                "Poner en palabras lo que se observa."
-                        ),
-                        HabilidadDbtEntity(
-                            nombreHabilidad = "STOP",
-                            categoria = "Tolerancia al malestar",
-                            descripcionEducativa =
-                                "Detenerse y observar antes de actuar."
-                        ),
-                        HabilidadDbtEntity(
-                            nombreHabilidad = "Acción opuesta",
-                            categoria = "Regulación emocional",
-                            descripcionEducativa =
-                                "Reconocer un impulso y considerar otra acción."
-                        ),
-                        HabilidadDbtEntity(
-                            nombreHabilidad = "DEAR MAN",
-                            categoria = "Efectividad interpersonal",
-                            descripcionEducativa =
-                                "Organizar una petición de manera clara."
-                        )
-                    )
-
-                    for (habilidad in habilidades) {
-                        dao.insertarHabilidad(habilidad)
-                    }
-                }
-
-                habilidadesDbt = dao.obtenerHabilidades()
+                habilidadesDbt =
+                    dao.prepararCatalogoDbt()
 
             } catch (e: Exception) {
 
@@ -157,25 +115,46 @@ class NuevoRegistroViewModel(
         registro: RegistroEntity,
         detalle: DetalleRegistroRemoto
     ): Boolean {
-        val token = BackendSession.token(getApplication(), idUsuario)
-            ?: return false
+
+        val token = BackendSession.token(
+            getApplication(),
+            idUsuario
+        ) ?: return false
 
         return try {
+
             val creado = RetrofitClient.api.guardarRegistro(
                 "Bearer $token",
-                RegistroRemoto(registro.idAmbito, registro.fechaHora, detalle)
+                RegistroRemoto(
+                    registro.idAmbito,
+                    registro.fechaHora,
+                    detalle
+                )
             )
+
             database.registroDao().vincularRegistroRemoto(
-                idRegistroLocal, idUsuario, creado.idRegistro, "Sincronizado"
+                idRegistroLocal,
+                idUsuario,
+                creado.idRegistro,
+                "Sincronizado"
             ) > 0
-        } catch (_: Exception) {
+
+        } catch (e: Exception) {
+
             false
         }
     }
 
-    private fun mensajeGuardado(tipo: String, sincronizado: Boolean): String =
-        if (sincronizado) "$tipo guardado y sincronizado con la nube"
-        else "$tipo guardado en este dispositivo; sincronización pendiente"
+    private fun mensajeGuardado(
+        tipo: String,
+        sincronizado: Boolean
+    ): String =
+
+        if (sincronizado) {
+            "$tipo guardado y sincronizado con la nube"
+        } else {
+            "$tipo guardado en este dispositivo; sincronización pendiente"
+        }
 
     fun limpiarMensaje() {
         mensaje = ""
@@ -226,13 +205,18 @@ class NuevoRegistroViewModel(
                     notaOpcional = nota.trim().ifEmpty { null }
                 )
 
-                val registro = nuevoRegistro(idUsuario, Ambito.ANIMO)
+                val registro =
+                    nuevoRegistro(idUsuario, Ambito.ANIMO)
+
                 val idLocal = dao.crearRegistroAnimo(
                     registro,
                     detalle
                 ).toInt()
+
                 val sincronizado = sincronizarRegistro(
-                    idUsuario, idLocal, registro,
+                    idUsuario,
+                    idLocal,
+                    registro,
                     DetalleRegistroRemoto(
                         categoriaAnimo = detalle.categoriaAnimo,
                         nivelIntensidad = detalle.nivelIntensidad,
@@ -243,8 +227,10 @@ class NuevoRegistroViewModel(
 
                 guardadoCorrectamente = true
 
-                mensaje =
-                    mensajeGuardado("Estado de ánimo", sincronizado)
+                mensaje = mensajeGuardado(
+                    "Estado de ánimo",
+                    sincronizado
+                )
 
             } catch (e: Exception) {
 
@@ -308,15 +294,19 @@ class NuevoRegistroViewModel(
                 )
 
                 val registro = nuevoRegistro(
-                        idUsuario,
-                        Ambito.NEURODESARROLLO
-                    )
+                    idUsuario,
+                    Ambito.NEURODESARROLLO
+                )
+
                 val idLocal = dao.crearRegistroNeurodesarrollo(
                     registro,
                     detalle
                 ).toInt()
+
                 val sincronizado = sincronizarRegistro(
-                    idUsuario, idLocal, registro,
+                    idUsuario,
+                    idLocal,
+                    registro,
                     DetalleRegistroRemoto(
                         rutinaTarea = detalle.rutinaTarea,
                         contexto = detalle.contexto,
@@ -327,8 +317,10 @@ class NuevoRegistroViewModel(
 
                 guardadoCorrectamente = true
 
-                mensaje =
-                    mensajeGuardado("Registro de Neurodesarrollo", sincronizado)
+                mensaje = mensajeGuardado(
+                    "Registro de Neurodesarrollo",
+                    sincronizado
+                )
 
             } catch (e: Exception) {
 
@@ -391,18 +383,24 @@ class NuevoRegistroViewModel(
                     utilidadPercibida = utilidadPercibida.trim()
                 )
 
-                val registro = nuevoRegistro(idUsuario, Ambito.DBT)
+                val registro =
+                    nuevoRegistro(idUsuario, Ambito.DBT)
+
                 val idLocal = dao.crearRegistroDbt(
                     registro,
                     detalle
                 ).toInt()
+
                 val sincronizado = sincronizarRegistro(
-                    idUsuario, idLocal, registro,
+                    idUsuario,
+                    idLocal,
+                    registro,
                     DetalleRegistroRemoto(
                         idHabilidad = detalle.idHabilidad,
                         nombreHabilidad = habilidadesDbt
-                            .firstOrNull { it.idHabilidad == detalle.idHabilidad }
-                            ?.nombreHabilidad,
+                            .firstOrNull {
+                                it.idHabilidad == detalle.idHabilidad
+                            }?.nombreHabilidad,
                         situacionEmocion = detalle.situacionEmocion,
                         nivelIntensidad = detalle.nivelIntensidad,
                         utilidadPercibida = detalle.utilidadPercibida
@@ -411,8 +409,10 @@ class NuevoRegistroViewModel(
 
                 guardadoCorrectamente = true
 
-                mensaje =
-                    mensajeGuardado("Registro DBT", sincronizado)
+                mensaje = mensajeGuardado(
+                    "Registro DBT",
+                    sincronizado
+                )
 
             } catch (e: Exception) {
 
@@ -475,13 +475,20 @@ class NuevoRegistroViewModel(
                     estadoObjetivo = estadoObjetivo.trim()
                 )
 
-                val registro = nuevoRegistro(idUsuario, Ambito.ADICCIONES)
+                val registro = nuevoRegistro(
+                    idUsuario,
+                    Ambito.ADICCIONES
+                )
+
                 val idLocal = dao.crearRegistroAdicciones(
                     registro,
                     detalle
                 ).toInt()
+
                 val sincronizado = sincronizarRegistro(
-                    idUsuario, idLocal, registro,
+                    idUsuario,
+                    idLocal,
+                    registro,
                     DetalleRegistroRemoto(
                         nivelImpulsoCraving = detalle.nivelImpulsoCraving,
                         desencadenante = detalle.desencadenante,
@@ -492,8 +499,10 @@ class NuevoRegistroViewModel(
 
                 guardadoCorrectamente = true
 
-                mensaje =
-                    mensajeGuardado("Registro de Adicciones", sincronizado)
+                mensaje = mensajeGuardado(
+                    "Registro de Adicciones",
+                    sincronizado
+                )
 
             } catch (e: Exception) {
 
