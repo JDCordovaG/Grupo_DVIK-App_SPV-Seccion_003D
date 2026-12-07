@@ -49,9 +49,9 @@ fun RegistroCard(
                 text = "Fecha: ${registro.fechaHora}"
             )
 
-            Text(
-                text = "Almacenamiento: Local"
-            )
+                Text(
+                    text = "Sincronización: ${registro.estadoSincronizacion}"
+                )
 
             Spacer(
                 modifier = Modifier.height(12.dp)
