@@ -45,7 +45,7 @@ fun NuevoRegistroScreen(
         mutableStateOf(ambitoInicial)
     }
 
-    // Estado de animo
+    // Estado de ánimo
     var categoria by remember { mutableStateOf("") }
     var intensidadAnimo by remember { mutableFloatStateOf(5f) }
     var contextoAnimo by remember { mutableStateOf("") }
@@ -164,6 +164,17 @@ fun NuevoRegistroScreen(
                     steps = 8,
                     enabled = editable
                 )
+
+                // Alerta temprana de estado de ánimo
+                if (
+                    intensidadAnimo.roundToInt() >= 8 &&
+                    (categoria == "Mal" || categoria == "Muy mal")
+                ) {
+
+                    AlertaTemprana(
+                        mensaje = "Has indicado un malestar elevado. Considera buscar apoyo de una persona de confianza o de un profesional."
+                    )
+                }
 
                 CampoRegistro(
                     valor = contextoAnimo,
@@ -353,6 +364,14 @@ fun NuevoRegistroScreen(
                     enabled = editable
                 )
 
+                // Alerta temprana de DBT
+                if (intensidadDbt.roundToInt() >= 8) {
+
+                    AlertaTemprana(
+                        mensaje = "Has indicado una emoción intensa. Si experimentas malestar, considera utilizar una habilidad DBT o buscar apoyo."
+                    )
+                }
+
                 Spacer(Modifier.height(4.dp))
 
                 Text(
@@ -391,6 +410,14 @@ fun NuevoRegistroScreen(
                     steps = 8,
                     enabled = editable
                 )
+
+                // Alerta temprana de adicciones e impulsos
+                if (nivelImpulso.roundToInt() >= 8) {
+
+                    AlertaTemprana(
+                        mensaje = "Has indicado un nivel de impulso elevado. Considera utilizar una acción protectora y buscar apoyo si lo necesitas."
+                    )
+                }
 
                 CampoRegistro(
                     valor = desencadenante,
@@ -532,4 +559,30 @@ private fun CampoRegistro(
         enabled = habilitado,
         maxLines = 3
     )
+}
+
+// Componente reutilizable de alerta temprana
+@Composable
+private fun AlertaTemprana(mensaje: String) {
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+
+        Text(
+            text = "Alerta temprana",
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.error
+        )
+
+        Text(text = mensaje)
+
+        Text(
+            text = "Este aviso es orientativo y no reemplaza la atención profesional.",
+            style = MaterialTheme.typography.bodySmall
+        )
+    }
 }
