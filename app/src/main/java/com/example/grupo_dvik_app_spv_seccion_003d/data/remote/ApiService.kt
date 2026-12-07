@@ -2,6 +2,7 @@
 package com.example.grupo_dvik_app_spv_seccion_003d.data.remote
 
 import com.example.grupo_dvik_app_spv_seccion_003d.model.AmbitoRemoto
+import com.google.gson.annotations.SerializedName
 import retrofit2.http.GET
 import retrofit2.http.Body
 import retrofit2.http.POST
@@ -28,6 +29,11 @@ interface ApiService {
 
     @GET("api/ambitos.json")
     suspend fun obtenerAmbitos(): List<AmbitoRemoto>
+
+    @GET("api/registros")
+    suspend fun obtenerRegistros(
+        @Header("Authorization") authorization: String
+    ): List<RegistroRecuperadoRemoto>
 
     @POST("api/registros")
     suspend fun guardarRegistro(
@@ -82,21 +88,56 @@ data class RegistroRemoto(
     val detalle: DetalleRegistroRemoto
 )
 
+data class RegistroRecuperadoRemoto(
+    val idRegistro: Int,
+    val idAmbito: Int,
+    val fechaHora: String,
+    val detalle: DetalleRegistroRemoto?
+)
+
 data class DetalleRegistroRemoto(
+
+    @SerializedName(value = "rutinaTarea", alternate = ["rutina_tarea"])
     val rutinaTarea: String? = null,
+
     val contexto: String? = null,
+
+    @SerializedName(value = "estrategiaUtilizada", alternate = ["estrategia_utilizada"])
     val estrategiaUtilizada: String? = null,
+
+    @SerializedName(value = "resultadoPercibido", alternate = ["resultado_percibido"])
     val resultadoPercibido: String? = null,
+
+    @SerializedName(value = "idHabilidad", alternate = ["id_habilidad"])
     val idHabilidad: Int? = null,
+
+    @SerializedName(value = "nombreHabilidad", alternate = ["nombre_habilidad"])
     val nombreHabilidad: String? = null,
+
+    @SerializedName(value = "situacionEmocion", alternate = ["situacion_emocion"])
     val situacionEmocion: String? = null,
+
+    @SerializedName(value = "nivelIntensidad", alternate = ["nivel_intensidad"])
     val nivelIntensidad: Int? = null,
+
+    @SerializedName(value = "utilidadPercibida", alternate = ["utilidad_percibida"])
     val utilidadPercibida: String? = null,
+
+    @SerializedName(value = "categoriaAnimo", alternate = ["categoria_animo"])
     val categoriaAnimo: String? = null,
+
+    @SerializedName(value = "notaOpcional", alternate = ["nota_opcional"])
     val notaOpcional: String? = null,
+
+    @SerializedName(value = "nivelImpulsoCraving", alternate = ["nivel_impulso_craving"])
     val nivelImpulsoCraving: Int? = null,
+
     val desencadenante: String? = null,
+
+    @SerializedName(value = "accionProtectora", alternate = ["accion_protectora"])
     val accionProtectora: String? = null,
+
+    @SerializedName(value = "estadoObjetivo", alternate = ["estado_objetivo"])
     val estadoObjetivo: String? = null
 )
 

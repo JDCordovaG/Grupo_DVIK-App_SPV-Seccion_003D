@@ -29,7 +29,9 @@ interface DetalleRegistroDao {
     )
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun guardarNeurodesarrolloRemoto(detalle: DetalleNeurodesarrolloEntity)
+    suspend fun guardarNeurodesarrolloRemoto(
+        detalle: DetalleNeurodesarrolloEntity
+    )
 
     @Update
     suspend fun actualizarNeurodesarrollo(
@@ -51,7 +53,9 @@ interface DetalleRegistroDao {
     )
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun guardarDbtRemoto(detalle: DetalleDbtEntity)
+    suspend fun guardarDbtRemoto(
+        detalle: DetalleDbtEntity
+    )
 
     @Update
     suspend fun actualizarDbt(
@@ -73,7 +77,9 @@ interface DetalleRegistroDao {
     )
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun guardarAnimoRemoto(detalle: DetalleAnimoEntity)
+    suspend fun guardarAnimoRemoto(
+        detalle: DetalleAnimoEntity
+    )
 
     @Update
     suspend fun actualizarAnimo(
@@ -95,7 +101,9 @@ interface DetalleRegistroDao {
     )
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun guardarAdiccionesRemoto(detalle: DetalleAdiccionesEntity)
+    suspend fun guardarAdiccionesRemoto(
+        detalle: DetalleAdiccionesEntity
+    )
 
     @Update
     suspend fun actualizarAdicciones(
@@ -122,11 +130,70 @@ interface DetalleRegistroDao {
     suspend fun obtenerHabilidades():
             List<HabilidadDbtEntity>
 
-    @Query("SELECT * FROM catalogo_habilidades_dbt WHERE idHabilidad = :id LIMIT 1")
-    suspend fun obtenerHabilidadPorId(id: Int): HabilidadDbtEntity?
+    @Query(
+        "SELECT * FROM catalogo_habilidades_dbt WHERE idHabilidad = :id LIMIT 1"
+    )
+    suspend fun obtenerHabilidadPorId(
+        id: Int
+    ): HabilidadDbtEntity?
 
-    @Query("SELECT * FROM catalogo_habilidades_dbt WHERE nombreHabilidad = :nombre LIMIT 1")
-    suspend fun obtenerHabilidadPorNombre(nombre: String): HabilidadDbtEntity?
+    @Query(
+        "SELECT * FROM catalogo_habilidades_dbt WHERE nombreHabilidad = :nombre LIMIT 1"
+    )
+    suspend fun obtenerHabilidadPorNombre(
+        nombre: String
+    ): HabilidadDbtEntity?
+
+    @Transaction
+    suspend fun prepararCatalogoDbt(): List<HabilidadDbtEntity> {
+
+        if (obtenerHabilidades().isEmpty()) {
+
+            val habilidades = listOf(
+
+                HabilidadDbtEntity(
+                    nombreHabilidad = "Observar",
+                    categoria = "Atención plena",
+                    descripcionEducativa =
+                        "Prestar atención a lo que ocurre."
+                ),
+
+                HabilidadDbtEntity(
+                    nombreHabilidad = "Describir",
+                    categoria = "Atención plena",
+                    descripcionEducativa =
+                        "Poner en palabras lo que se observa."
+                ),
+
+                HabilidadDbtEntity(
+                    nombreHabilidad = "STOP",
+                    categoria = "Tolerancia al malestar",
+                    descripcionEducativa =
+                        "Detenerse y observar antes de actuar."
+                ),
+
+                HabilidadDbtEntity(
+                    nombreHabilidad = "Acción opuesta",
+                    categoria = "Regulación emocional",
+                    descripcionEducativa =
+                        "Reconocer un impulso y considerar otra acción."
+                ),
+
+                HabilidadDbtEntity(
+                    nombreHabilidad = "DEAR MAN",
+                    categoria = "Efectividad interpersonal",
+                    descripcionEducativa =
+                        "Organizar una petición de manera clara."
+                )
+            )
+
+            for (habilidad in habilidades) {
+                insertarHabilidad(habilidad)
+            }
+        }
+
+        return obtenerHabilidades()
+    }
 
     // Guardar registro y detalle juntos
 
@@ -145,6 +212,7 @@ interface DetalleRegistroDao {
                 idRegistro = nuevoId.toInt()
             )
         )
+
         return nuevoId
     }
 
@@ -163,6 +231,7 @@ interface DetalleRegistroDao {
                 idRegistro = nuevoId.toInt()
             )
         )
+
         return nuevoId
     }
 
@@ -181,6 +250,7 @@ interface DetalleRegistroDao {
                 idRegistro = nuevoId.toInt()
             )
         )
+
         return nuevoId
     }
 
@@ -199,6 +269,7 @@ interface DetalleRegistroDao {
                 idRegistro = nuevoId.toInt()
             )
         )
+
         return nuevoId
     }
 }
