@@ -1,13 +1,23 @@
 
 const http = require('node:http');
 const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
 const ambitos = require('./ambitos.json');
 const { Pool } = require('pg');
+
+const databaseCaCert = fs.readFileSync(
+  path.join(__dirname, 'supabase-prod-ca-2021.crt'),
+  'utf8'
+);
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.NODE_ENV === 'production'
-    ? { rejectUnauthorized: false }
+    ? {
+      rejectUnauthorized: true,
+      ca: databaseCaCert,
+    }
     : undefined,
   max: 5,
   idleTimeoutMillis: 30000,
