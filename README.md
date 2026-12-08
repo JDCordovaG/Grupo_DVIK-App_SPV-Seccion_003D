@@ -5,14 +5,6 @@
 **Proyecto Semestral — DSY1105 Desarrollo de Aplicaciones Móviles**  
 *Institución: Duoc UC • Equipo: Grupo DVIK*
 
-![Platform](https://img.shields.io/badge/Plataforma-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)
-![Language](https://img.shields.io/badge/Kotlin-2.2.10-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
-![UI](https://img.shields.io/badge/Jetpack_Compose-Material_3-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)
-![Database](https://img.shields.io/badge/Room_%26_PostgreSQL-Persistente-336791?style=for-the-badge&logo=postgresql&logoColor=white)
-![Tests](https://img.shields.io/badge/Pruebas-40%2F40_Aprobadas-brightgreen?style=for-the-badge&logo=checkmarx&logoColor=white)
-
-</div>
-
 ---
 
 ## 📋 Información general
